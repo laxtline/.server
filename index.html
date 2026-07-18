@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LAXTLINE — Editor / Developer</title>
+<meta name="description" content="LAXTLINE — pick your world: cinematic video editing, color grading & motion, or full-stack web development from design to deployment.">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="color-scheme" content="dark">
+<meta property="og:type" content="website">
+<meta property="og:title" content="LAXTLINE — Editor / Developer">
+<meta property="og:description" content="Pick your world: cinematic editing & color grading, or full-stack web development.">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0b0c'/%3E%3Cpath d='M18 14v30h20v6H12V14z' fill='%23d98e3f'/%3E%3Cpath d='M42 24l10 10-10 10-4-4 6-6-6-6z' fill='%234fd1ae'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg: #0b0b0c;
+    --grain: #141415;
+    --film-amber: #d98e3f;
+    --dev-mint: #4fd1ae;
+    --paper: #f4f1ea;
+    --ink: #0b0b0c;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    background:var(--bg);
+    overflow:hidden;
+  }
+
+  @keyframes fadeDown{
+    from{ opacity:0; transform:translate(-50%,-12px); }
+    to{ opacity:1; transform:translate(-50%,0); }
+  }
+  @keyframes fadeUp{
+    from{ opacity:0; transform:translate(-50%,12px); }
+    to{ opacity:1; transform:translate(-50%,0); }
+  }
+  @keyframes contentIn{
+    from{ opacity:0; transform:translateY(18px); }
+    to{ opacity:1; transform:translateY(0); }
+  }
+  @keyframes flicker{
+    0%,100%{ opacity:1; }
+    92%{ opacity:1; }
+    93%{ opacity:.85; }
+    94%{ opacity:1; }
+  }
+  @keyframes blink{
+    0%,49%{ opacity:1; }
+    50%,100%{ opacity:0; }
+  }
+  @keyframes scanMove{
+    0%{ transform:translateY(-100%); }
+    100%{ transform:translateY(100%); }
+  }
+  @keyframes ambientPulse{
+    0%,100%{ opacity:.65; }
+    50%{ opacity:1; }
+  }
+  @keyframes beamSweep{
+    0%{ transform:translateX(-120%) skewX(-12deg); opacity:0; }
+    8%{ opacity:.35; }
+    45%{ opacity:.15; }
+    60%{ opacity:0; }
+    100%{ transform:translateX(220%) skewX(-12deg); opacity:0; }
+  }
+  @keyframes glowBorder{
+    0%,100%{ box-shadow: inset 0 0 30px 0 rgba(217,142,63,.05); }
+    50%{ box-shadow: inset 0 0 50px 0 rgba(217,142,63,.12); }
+  }
+  @keyframes glowBorderDev{
+    0%,100%{ box-shadow: inset 0 0 30px 0 rgba(79,209,174,.05); }
+    50%{ box-shadow: inset 0 0 50px 0 rgba(79,209,174,.12); }
+  }
+
+  /* global vignette for depth */
+  body::after{
+    content:"";
+    position:fixed; inset:0;
+    z-index:5;
+    pointer-events:none;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,.32) 100%);
+  }
+
+  /* cursor-tracked spotlight per panel */
+  .panel .spotlight{
+    position:absolute;
+    inset:0;
+    z-index:1;
+    pointer-events:none;
+    opacity:0;
+    transition: opacity .4s ease;
+    background: radial-gradient(circle 260px at var(--mx,50%) var(--my,50%), var(--spot-color, rgba(255,255,255,.12)), transparent 70%);
+  }
+  .panel:hover .spotlight{ opacity:1; }
+
+  .name-bar{
+    position:fixed;
+    top:24px;
+    left:50%;
+    transform:translateX(-50%);
+    z-index:20;
+    text-align:center;
+    color:#fff;
+    pointer-events:none;
+    animation: fadeDown .8s ease both;
+    padding:10px 24px;
+    border-radius:6px;
+    background:rgba(6,6,7,.35);
+    backdrop-filter: blur(6px);
+  }
+  .name-bar h1{
+    font-size:14px;
+    letter-spacing:6px;
+    font-weight:600;
+    text-transform:uppercase;
+    opacity:.95;
+    text-shadow: 0 2px 10px rgba(0,0,0,.8);
+  }
+  .name-bar span{
+    display:block;
+    font-size:13px;
+    letter-spacing:3px;
+    opacity:.8;
+    margin-top:0;
+    text-transform:uppercase;
+    text-shadow: 0 2px 8px rgba(0,0,0,.8);
+  }
+
+  .split-wrap{
+    display:flex;
+    height:100vh;
+    width:100vw;
+  }
+
+  .panel{
+    position:relative;
+    flex:1;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-decoration:none;
+    overflow:hidden;
+    transition: flex 0.7s cubic-bezier(.65,0,.35,1), filter .5s ease;
+    cursor:pointer;
+  }
+
+  .split-wrap:hover .panel{ flex: 0.82; filter: brightness(.65) saturate(.7); }
+  .split-wrap .panel:hover{ flex: 1.55; filter: brightness(1) saturate(1); }
+
+  .panel .content{ transition: transform .6s cubic-bezier(.65,0,.35,1); }
+  .panel:hover .content{ transform: scale(1.04); }
+
+  /* EDITOR PANEL — cinematic film look */
+  .editor{
+    background:
+      radial-gradient(circle at 30% 20%, rgba(217,142,63,.15), transparent 55%),
+      radial-gradient(circle at 75% 85%, rgba(217,142,63,.07), transparent 50%),
+      linear-gradient(160deg, #1a1310 0%, #0b0b0c 70%);
+    border-right: 1px solid rgba(255,255,255,.06);
+    animation: glowBorder 4.5s ease-in-out infinite;
+  }
+  .editor .beam{
+    position:absolute;
+    top:0; bottom:0; left:0;
+    width:35%;
+    background:linear-gradient(90deg, transparent, rgba(217,142,63,.15), transparent);
+    pointer-events:none;
+    animation: beamSweep 7s ease-in-out infinite;
+    animation-delay: 1s;
+  }
+  .editor::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0px, transparent 2px, transparent 4px);
+    pointer-events:none;
+    animation: flicker 4s infinite;
+  }
+  .editor .frame{
+    position:absolute;
+    top:40px; bottom:40px; left:18px; right:18px;
+    border:1px solid rgba(217,142,63,.25);
+    pointer-events:none;
+    transition: border-color .5s, inset .6s;
+  }
+  .editor:hover .frame{ border-color:rgba(217,142,63,.75); top:28px; bottom:28px; left:12px; right:12px; box-shadow:0 0 24px rgba(217,142,63,.25); }
+  .editor .role-title{ font-family: Georgia, 'Times New Roman', serif; font-style:italic; color:var(--film-amber); transition: text-shadow .5s ease; }
+  .editor:hover .role-title{ text-shadow: 0 0 26px rgba(217,142,63,.65); }
+  .editor .sprocket{
+    position:absolute;
+    left:6px; top:0; bottom:0;
+    width:6px;
+    background-image: repeating-linear-gradient(0deg, rgba(217,142,63,.3) 0 10px, transparent 10px 24px);
+    opacity:.5;
+    animation: reelMove 1.4s linear infinite;
+  }
+  .editor .sprocket.right{ left:auto; right:6px; animation-direction:reverse; }
+  @keyframes reelMove{
+    from{ background-position-y: 0; }
+    to{ background-position-y: 24px; }
+  }
+
+  /* DEVELOPER PANEL — terminal / code look */
+  .developer{
+    background:
+      radial-gradient(circle at 70% 80%, rgba(79,209,174,.14), transparent 55%),
+      radial-gradient(circle at 20% 15%, rgba(79,209,174,.06), transparent 50%),
+      linear-gradient(200deg, #0d1815 0%, #0b0b0c 70%);
+    animation: glowBorderDev 4.5s ease-in-out infinite;
+    animation-delay: .3s;
+  }
+  .developer::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(79,209,174,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(79,209,174,.06) 1px, transparent 1px);
+    background-size: 28px 28px;
+    pointer-events:none;
+    transition: background-size .6s;
+    animation: ambientPulse 3.5s ease-in-out infinite;
+  }
+  .developer:hover::before{ background-size: 24px 24px; }
+  .developer .scanline{
+    position:absolute;
+    left:0; right:0; height:120px;
+    background:linear-gradient(180deg, transparent, rgba(79,209,174,.14), transparent);
+    animation: scanMove 5s linear infinite;
+    pointer-events:none;
+  }
+  .editor .timecode{
+    position:absolute;
+    top:54px; left:50%; transform:translateX(-50%);
+    font-family:'Courier New', monospace;
+    font-size:11px;
+    letter-spacing:2px;
+    color:rgba(217,142,63,.45);
+    z-index:2;
+  }
+  .editor .aperture{
+    position:absolute;
+    bottom:54px; left:50%; transform:translateX(-50%);
+    display:flex; gap:6px; align-items:center;
+    z-index:2;
+  }
+  .editor .aperture span{
+    width:5px; height:5px; border-radius:50%;
+    background:rgba(217,142,63,.5);
+  }
+  .editor .aperture em{
+    font-style:normal;
+    font-family:'Courier New', monospace;
+    font-size:10px;
+    color:rgba(217,142,63,.45);
+    letter-spacing:1px;
+    margin-left:4px;
+  }
+
+  .developer .term-bar{
+    position:absolute;
+    top:0; left:0; right:0;
+    height:34px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    padding:0 14px;
+    background:rgba(255,255,255,.03);
+    border-bottom:1px solid rgba(79,209,174,.15);
+    z-index:2;
+    transition: border-color .5s ease, box-shadow .5s ease;
+  }
+  .developer:hover .term-bar{ border-color:rgba(79,209,174,.5); box-shadow:0 0 20px rgba(79,209,174,.15); }
+  .developer .term-bar span{
+    width:9px; height:9px; border-radius:50%;
+    background:rgba(255,255,255,.15);
+  }
+  .developer .term-bar span:nth-child(1){ background:#e6675a; }
+  .developer .term-bar span:nth-child(2){ background:#e6c25a; }
+  .developer .term-bar span:nth-child(3){ background:#5ad48a; }
+  .developer .term-path{
+    font-family:'Courier New', monospace;
+    font-size:10px;
+    color:rgba(255,255,255,.3);
+    margin-left:8px;
+    letter-spacing:.5px;
+  }
+  .developer .code-lines{
+    position:absolute;
+    bottom:46px; left:50%; transform:translateX(-50%);
+    font-family:'Courier New', monospace;
+    font-size:11px;
+    color:rgba(79,209,174,.35);
+    text-align:left;
+    line-height:1.7;
+    z-index:2;
+    white-space:nowrap;
+  }
+  .developer .cursor{
+    display:inline-block;
+    width:9px; height:1.1em;
+    background:var(--dev-mint);
+    margin-left:4px;
+    vertical-align:-2px;
+    animation: blink 1s steps(1) infinite;
+  }
+
+  .content{
+    position:relative;
+    z-index:2;
+    text-align:center;
+    color:#fff;
+    padding:20px;
+    animation: contentIn .9s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .editor .content{ animation-delay:.15s; }
+  .developer .content{ animation-delay:.35s; }
+
+  .eyebrow{
+    font-family:'Courier New', monospace;
+    font-size:11px;
+    letter-spacing:4px;
+    text-transform:uppercase;
+    opacity:.55;
+    margin-bottom:18px;
+  }
+
+  .role-title{
+    font-size:clamp(32px, 5vw, 56px);
+    font-weight:700;
+    letter-spacing:-1px;
+    line-height:1.05;
+    margin-bottom:14px;
+  }
+  .editor .role-title{ font-family: Georgia, 'Times New Roman', serif; font-style:italic; color:var(--film-amber); }
+  .developer .role-title{ font-family:'Courier New', monospace; color:var(--dev-mint); font-style:normal; transition: text-shadow .5s ease; }
+  .developer:hover .role-title{ text-shadow: 0 0 26px rgba(79,209,174,.65); }
+
+  .role-sub{
+    font-size:14px;
+    opacity:.65;
+    max-width:280px;
+    margin:0 auto 28px;
+    line-height:1.6;
+  }
+
+  .enter-btn{
+    position:relative;
+    display:inline-block;
+    padding:12px 30px;
+    border:1px solid rgba(255,255,255,.3);
+    border-radius:2px;
+    font-size:12px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    color:#fff;
+    overflow:hidden;
+    z-index:1;
+    transition: color .35s, border-color .35s, letter-spacing .35s;
+  }
+  .enter-btn::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    transform:scaleX(0);
+    transform-origin:left;
+    transition: transform .35s ease;
+    z-index:-1;
+  }
+  .editor .enter-btn::before{ background:var(--film-amber); }
+  .developer .enter-btn::before{ background:var(--dev-mint); }
+  .panel:hover .enter-btn{ color:#0b0b0c; border-color:transparent; letter-spacing:4px; }
+  .panel:hover .enter-btn::before{ transform:scaleX(1); }
+
+  .divider-label{
+    position:fixed;
+    bottom:28px; left:50%;
+    transform:translateX(-50%);
+    z-index:10;
+    color:rgba(255,255,255,.35);
+    font-size:11px;
+    letter-spacing:3px;
+    text-transform:uppercase;
+    pointer-events:none;
+    animation: fadeUp .8s ease both .4s;
+  }
+
+  @media (max-width:700px){
+    body{ overflow-y:auto; }
+    .split-wrap{ flex-direction:column; height:auto; min-height:100vh; }
+    .panel{ min-height:50vh; flex:1 !important; }
+    .split-wrap:hover .panel{ flex:1 !important; filter:none; }
+    .panel:hover{ flex:1 !important; }
+    .panel:active{ filter:brightness(1.1); }
+    .editor{ border-right:none; border-bottom:1px solid rgba(255,255,255,.06); }
+    .name-bar{ top:14px; }
+    .name-bar h1{ font-size:11px; letter-spacing:4px; }
+    .divider-label{ display:none; }
+    .role-title{ font-size:38px; }
+    .panel:hover .content{ transform:none; }
+    .timecode, .aperture, .code-lines{ display:none; }
+    .term-bar{ height:28px; }
+    .term-path{ font-size:9px; }
+    .beam{ display:none; }
+    .spotlight{ display:none; }
+    .editor, .developer{ animation:none; }
+  }
+
+  /* ===== DEV LINKS MODAL ===== */
+  .modal-overlay{
+    position:fixed; inset:0;
+    z-index:50;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:rgba(6,8,7,.7);
+    backdrop-filter: blur(6px);
+    opacity:0;
+    pointer-events:none;
+    transition: opacity .35s ease;
+  }
+  .modal-overlay.active{ opacity:1; pointer-events:auto; }
+
+  .modal-box{
+    position:relative;
+    width:min(420px, 88vw);
+    background: linear-gradient(160deg, #0e1714 0%, #0a0d0c 100%);
+    border:1px solid rgba(79,209,174,.25);
+    border-radius:6px;
+    padding:32px 26px 26px;
+    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(79,209,174,.05);
+    transform: translateY(24px) scale(.96);
+    opacity:0;
+    transition: transform .4s cubic-bezier(.2,.8,.3,1), opacity .4s ease;
+  }
+  .modal-overlay.active .modal-box{ transform:translateY(0) scale(1); opacity:1; }
+
+  .modal-close{
+    position:absolute; top:14px; right:14px;
+    background:none; border:none;
+    color:rgba(255,255,255,.4);
+    font-size:14px;
+    cursor:pointer;
+    width:28px; height:28px;
+    border-radius:4px;
+    transition: color .25s, background .25s;
+  }
+  .modal-close:hover{ color:#fff; background:rgba(255,255,255,.06); }
+
+  .modal-eyebrow{
+    font-family:'Courier New', monospace;
+    font-size:11px;
+    letter-spacing:3px;
+    color:rgba(79,209,174,.6);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .modal-title{
+    font-family:'Courier New', monospace;
+    color:#fff;
+    font-size:22px;
+    margin-bottom:24px;
+    letter-spacing:-.3px;
+  }
+  .modal-title .cursor{
+    display:inline-block;
+    width:8px; height:1em;
+    background:var(--dev-mint);
+    margin-left:5px;
+    vertical-align:-1px;
+    animation: blink 1s steps(1) infinite;
+  }
+
+  .modal-links{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .modal-link{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 16px;
+    text-decoration:none;
+    border:1px solid rgba(255,255,255,.08);
+    border-radius:5px;
+    background:rgba(255,255,255,.02);
+    opacity:0;
+    transform:translateX(-14px);
+    transition: border-color .3s, background .3s, transform .35s, box-shadow .3s;
+  }
+  .modal-overlay.active .modal-link{
+    animation: linkIn .5s cubic-bezier(.2,.8,.3,1) forwards;
+  }
+  .modal-overlay.active .modal-link:nth-child(1){ animation-delay:.08s; }
+  .modal-overlay.active .modal-link:nth-child(2){ animation-delay:.16s; }
+  .modal-overlay.active .modal-link:nth-child(3){ animation-delay:.24s; }
+  @keyframes linkIn{
+    from{ opacity:0; transform:translateX(-14px); }
+    to{ opacity:1; transform:translateX(0); }
+  }
+  .modal-link:hover{
+    border-color:rgba(79,209,174,.45);
+    background:rgba(79,209,174,.06);
+    transform:translateX(4px);
+    box-shadow:0 8px 22px rgba(79,209,174,.08);
+  }
+  .modal-link-icon{
+    color:var(--dev-mint);
+    opacity:.85;
+    flex-shrink:0;
+    display:flex;
+  }
+  .modal-link-text{
+    display:flex;
+    flex-direction:column;
+    flex:1;
+    text-align:left;
+  }
+  .modal-link-text strong{
+    color:#fff;
+    font-size:14px;
+    font-weight:600;
+    letter-spacing:.3px;
+  }
+  .modal-link-text em{
+    font-style:normal;
+    color:rgba(255,255,255,.4);
+    font-size:11px;
+    margin-top:2px;
+  }
+  .modal-link-arrow{
+    color:rgba(79,209,174,.5);
+    font-size:14px;
+    transition: transform .3s;
+  }
+  .modal-link:hover .modal-link-arrow{ transform:translateX(4px); }
+
+  #muteBtn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 50;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(10,10,11,.55);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: rgba(255,255,255,.6);
+    transition: background .25s, border-color .25s, color .25s;
+  }
+  #muteBtn:hover { background: rgba(30,30,32,.8); border-color: rgba(255,255,255,.25); color: #fff; }
+
+  /* focus visibility for keyboard users */
+  .panel:focus-visible, .modal-link:focus-visible, .modal-close:focus-visible, #muteBtn:focus-visible{
+    outline:2px solid rgba(255,255,255,.7);
+    outline-offset:2px;
+  }
+
+  /* respect reduced-motion preference */
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation:none !important;
+      transition:none !important;
+    }
+    .spotlight, .beam, .scanline{ display:none; }
+  }
+
+</style>
+</head>
+<body>
+
+  <div class="name-bar">
+    <h1>LAXTLINE</h1>
+    <span>Pick your world</span>
+  </div>
+
+  <div class="split-wrap">
+
+    <!-- EDITOR PROFILE -->
+    <a href="https://laxt-line-studio-ub14.vercel.app/#work" class="panel editor" id="editorLink" style="--spot-color: rgba(217,142,63,.28);" aria-label="Editor — view LAXTLINE studio work">
+      <div class="spotlight"></div>
+      <div class="beam"></div>
+      <div class="sprocket"></div>
+      <div class="frame"></div>
+      <div class="timecode">00:14:22:08 ▸ REC</div>
+      <div class="content">
+        <div class="eyebrow">Visuals / Color / Motion</div>
+        <div class="role-title">Editor</div>
+        <p class="role-sub">Video editing, color grading &amp; cinematography under LAXTLINE.</p>
+        <span class="enter-btn">View Work →</span>
+      </div>
+      <div class="aperture"><span></span><span></span><span></span><em>ƒ/2.8</em></div>
+      <div class="sprocket right"></div>
+    </a>
+
+    <!-- DEVELOPER PROFILE -->
+    <div class="panel developer" id="devPanel" style="--spot-color: rgba(79,209,174,.28);" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Developer — open source & deployment links">
+      <div class="spotlight"></div>
+      <div class="term-bar"><span></span><span></span><span></span><span class="term-path">~/portfolio/dev — zsh</span></div>
+      <div class="scanline"></div>
+      <div class="content">
+        <div class="eyebrow">&lt;/&gt; Code / Systems / Web</div>
+        <div class="role-title">Developer<span class="cursor"></span></div>
+        <p class="role-sub">Full-stack web development — design to deployment.</p>
+        <span class="enter-btn" id="devTrigger">View Work →</span>
+      </div>
+      <div class="code-lines">$ git status<br>✓ build passed</div>
+    </div>
+
+  </div>
+
+  <div class="divider-label">Editor · Developer</div>
+
+  <!-- DEV LINKS MODAL -->
+  <div class="modal-overlay" id="devModal" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
+    <div class="modal-box">
+      <button class="modal-close" id="modalClose" aria-label="Close dialog">✕</button>
+      <div class="modal-eyebrow">$ choose --source</div>
+      <h2 class="modal-title" id="devModalTitle">Where's the code<span class="cursor" aria-hidden="true"></span></h2>
+      <div class="modal-links">
+        <a href="https://github.com/laxtline?tab=repositories" target="_blank" rel="noopener noreferrer" class="modal-link" data-key="github">
+          <span class="modal-link-icon">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 0C5.37 0 0 5.4 0 12.07c0 5.34 3.44 9.86 8.21 11.46.6.11.82-.26.82-.58 0-.29-.01-1.07-.02-2.1-3.34.74-4.04-1.63-4.04-1.63-.55-1.4-1.34-1.78-1.34-1.78-1.1-.76.08-.74.08-.74 1.21.09 1.85 1.26 1.85 1.26 1.08 1.87 2.83 1.33 3.52 1.02.11-.79.42-1.33.76-1.64-2.67-.31-5.47-1.36-5.47-6.04 0-1.33.46-2.42 1.23-3.27-.12-.31-.53-1.56.12-3.24 0 0 1-.33 3.3 1.25a11.3 11.3 0 0 1 6 0c2.28-1.58 3.29-1.25 3.29-1.25.66 1.68.25 2.93.12 3.24.77.85 1.23 1.94 1.23 3.27 0 4.69-2.81 5.72-5.49 6.03.43.38.81 1.12.81 2.27 0 1.64-.01 2.96-.01 3.36 0 .32.21.7.83.58A12.06 12.06 0 0 0 24 12.07C24 5.4 18.63 0 12 0Z"/></svg>
+          </span>
+          <span class="modal-link-text">
+            <strong>GitHub</strong>
+            <em>source code &amp; repos</em>
+          </span>
+          <span class="modal-link-arrow">→</span>
+        </a>
+        <a href="https://vercel.com/laxtline-studio-projects/~/deployments" target="_blank" rel="noopener noreferrer" class="modal-link" data-key="vercel">
+          <span class="modal-link-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2 L22 20 L2 20 Z"/></svg>
+          </span>
+          <span class="modal-link-text">
+            <strong>Vercel</strong>
+            <em>live deployed build</em>
+          </span>
+          <span class="modal-link-arrow">→</span>
+        </a>
+        <a href="https://app.netlify.com/teams/laxtline-studio/projects" target="_blank" rel="noopener noreferrer" class="modal-link" data-key="netlify">
+          <span class="modal-link-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16.93 5.85 18.5 4l1.57 1.85L18.5 7.5zM3.5 18.5h17v1.5h-17zM7 3l3 4-3 4-1.5-1.5L7.5 7 5.5 4.5zM12 11l4 4-1.5 1.5-2.5-2.5-2.5 2.5L8 15z"/></svg>
+          </span>
+          <span class="modal-link-text">
+            <strong>Netlify</strong>
+            <em>live deployed build</em>
+          </span>
+          <span class="modal-link-arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 🔗 Editor link — LAXTLINE studio site (kept in sync with the static href)
+    document.getElementById('editorLink').href = "https://laxt-line-studio-ub14.vercel.app/#work";
+
+    const devModal = document.getElementById('devModal');
+    const devPanel = document.getElementById('devPanel');
+    const modalClose = document.getElementById('modalClose');
+
+    function openModal(e){
+      e.preventDefault();
+      e.stopPropagation();
+      devModal.classList.add('active');
+      modalClose.focus();
+    }
+    function closeModal(){
+      devModal.classList.remove('active');
+      devPanel.focus();
+    }
+
+    devPanel.addEventListener('click', openModal);
+    devPanel.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') openModal(e);
+    });
+    modalClose.addEventListener('click', (e) => { e.stopPropagation(); closeModal(); });
+    devModal.addEventListener('click', (e) => {
+      if (e.target === devModal) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && devModal.classList.contains('active')) closeModal();
+    });
+    // Don't re-open the modal when a link inside it is clicked
+    devModal.querySelectorAll('.modal-link').forEach(el =>
+      el.addEventListener('click', (e) => e.stopPropagation())
+    );
+
+    // 💡 cursor-tracked spotlight (skipped for touch / reduced-motion users)
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (finePointer && !reducedMotion) {
+      document.querySelectorAll('.panel').forEach(panel => {
+        panel.addEventListener('mousemove', (e) => {
+          const rect = panel.getBoundingClientRect();
+          panel.style.setProperty('--mx', ((e.clientX - rect.left) / rect.width) * 100 + '%');
+          panel.style.setProperty('--my', ((e.clientY - rect.top) / rect.height) * 100 + '%');
+        }, { passive: true });
+      });
+    }
+  </script>
+
+
+  <!-- 🎵 Background Music -->
+  <audio id="bgMusic" loop preload="auto">
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <div id="muteBtn" title="Toggle music" role="button" tabindex="0" aria-label="Toggle background music" aria-pressed="false">
+    <svg id="iconSound" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+    <svg id="iconMute" viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:none"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.796 8.796 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/></svg>
+  </div>
+
+  <script>
+
+    // 🎵 Background Music — 40% volume
+    const bgMusic = document.getElementById('bgMusic');
+    const muteBtn = document.getElementById('muteBtn');
+    const iconSound = document.getElementById('iconSound');
+    const iconMute = document.getElementById('iconMute');
+
+    bgMusic.volume = 0.40;
+
+    let started = false;
+    // Gestures browsers accept as valid "user activation" for audio.
+    // NOTE: mousemove is deliberately NOT here — Chrome/Edge/Firefox/Safari
+    // do not treat it as a real gesture, so playing on mousemove gets blocked.
+    const gestureEvents = ['click', 'touchstart', 'pointerdown', 'keydown'];
+
+    function removeGestureListeners() {
+      gestureEvents.forEach(ev => document.removeEventListener(ev, startMusic));
+    }
+
+    function startMusic() {
+      if (started) return;
+      const p = bgMusic.play();
+      if (p !== undefined && typeof p.then === 'function') {
+        p.then(() => {
+          // Only mark started when playback ACTUALLY begins.
+          started = true;
+          removeGestureListeners();
+        }).catch(() => {
+          // Blocked by autoplay policy — keep listening so the next real
+          // gesture (a genuine click/tap) can retry. Do NOT set started=true.
+        });
+      } else {
+        // Older browsers: play() returns nothing, assume it worked.
+        started = true;
+        removeGestureListeners();
+      }
+    }
+
+    // Autoplay on first user interaction (browser policy). Attach several
+    // gesture types and keep retrying until playback truly starts.
+    gestureEvents.forEach(ev =>
+      document.addEventListener(ev, startMusic, { passive: true })
+    );
+
+    // Best-effort: try to play IMMEDIATELY on load. Modern browsers block
+    // unmuted autoplay, but if the browser allows it (e.g. high media
+    // engagement, or the user has interacted with this site before) it
+    // will start right away. If blocked, the gesture listeners above
+    // still fire on the very first click/tap/scroll.
+    window.addEventListener('DOMContentLoaded', startMusic);
+    window.addEventListener('load', startMusic);
+    startMusic();
+
+    function toggleMute(e) {
+      e.stopPropagation();
+      bgMusic.muted = !bgMusic.muted;
+      iconSound.style.display = bgMusic.muted ? 'none' : '';
+      iconMute.style.display = bgMusic.muted ? '' : 'none';
+      muteBtn.setAttribute('aria-pressed', String(bgMusic.muted));
+    }
+    muteBtn.addEventListener('click', toggleMute);
+    muteBtn.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleMute(e); }
+    });
+
+  </script>
+</body>
+</html>
