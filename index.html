@@ -4,12 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LAXTLINE — Editor / Developer</title>
-<meta name="description" content="LAXTLINE — pick your world: cinematic video editing, color grading & motion, or full-stack web development from design to deployment.">
+<meta name="description" content="LAXTLINE — pick your world: cinematic video editing, color grading & motion, or software development from design to deployment.">
 <meta name="theme-color" content="#0b0b0c">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
 <meta property="og:title" content="LAXTLINE — Editor / Developer">
-<meta property="og:description" content="Pick your world: cinematic editing & color grading, or full-stack web development.">
+<meta property="og:description" content="Pick your world: cinematic editing & color grading, or software development.">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b0b0c'/%3E%3Cpath d='M18 14v30h20v6H12V14z' fill='%23d98e3f'/%3E%3Cpath d='M42 24l10 10-10 10-4-4 6-6-6-6z' fill='%234fd1ae'/%3E%3C/svg%3E">
 <style>
@@ -407,136 +407,6 @@
     .editor, .developer{ animation:none; }
   }
 
-  /* ===== DEV LINKS MODAL ===== */
-  .modal-overlay{
-    position:fixed; inset:0;
-    z-index:50;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    background:rgba(6,8,7,.7);
-    backdrop-filter: blur(6px);
-    opacity:0;
-    pointer-events:none;
-    transition: opacity .35s ease;
-  }
-  .modal-overlay.active{ opacity:1; pointer-events:auto; }
-
-  .modal-box{
-    position:relative;
-    width:min(420px, 88vw);
-    background: linear-gradient(160deg, #0e1714 0%, #0a0d0c 100%);
-    border:1px solid rgba(79,209,174,.25);
-    border-radius:6px;
-    padding:32px 26px 26px;
-    box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(79,209,174,.05);
-    transform: translateY(24px) scale(.96);
-    opacity:0;
-    transition: transform .4s cubic-bezier(.2,.8,.3,1), opacity .4s ease;
-  }
-  .modal-overlay.active .modal-box{ transform:translateY(0) scale(1); opacity:1; }
-
-  .modal-close{
-    position:absolute; top:14px; right:14px;
-    background:none; border:none;
-    color:rgba(255,255,255,.4);
-    font-size:14px;
-    cursor:pointer;
-    width:28px; height:28px;
-    border-radius:4px;
-    transition: color .25s, background .25s;
-  }
-  .modal-close:hover{ color:#fff; background:rgba(255,255,255,.06); }
-
-  .modal-eyebrow{
-    font-family:'Courier New', monospace;
-    font-size:11px;
-    letter-spacing:3px;
-    color:rgba(79,209,174,.6);
-    text-transform:uppercase;
-    margin-bottom:10px;
-  }
-  .modal-title{
-    font-family:'Courier New', monospace;
-    color:#fff;
-    font-size:22px;
-    margin-bottom:24px;
-    letter-spacing:-.3px;
-  }
-  .modal-title .cursor{
-    display:inline-block;
-    width:8px; height:1em;
-    background:var(--dev-mint);
-    margin-left:5px;
-    vertical-align:-1px;
-    animation: blink 1s steps(1) infinite;
-  }
-
-  .modal-links{
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-  }
-  .modal-link{
-    display:flex;
-    align-items:center;
-    gap:14px;
-    padding:14px 16px;
-    text-decoration:none;
-    border:1px solid rgba(255,255,255,.08);
-    border-radius:5px;
-    background:rgba(255,255,255,.02);
-    opacity:0;
-    transform:translateX(-14px);
-    transition: border-color .3s, background .3s, transform .35s, box-shadow .3s;
-  }
-  .modal-overlay.active .modal-link{
-    animation: linkIn .5s cubic-bezier(.2,.8,.3,1) forwards;
-  }
-  .modal-overlay.active .modal-link:nth-child(1){ animation-delay:.08s; }
-  .modal-overlay.active .modal-link:nth-child(2){ animation-delay:.16s; }
-  .modal-overlay.active .modal-link:nth-child(3){ animation-delay:.24s; }
-  @keyframes linkIn{
-    from{ opacity:0; transform:translateX(-14px); }
-    to{ opacity:1; transform:translateX(0); }
-  }
-  .modal-link:hover{
-    border-color:rgba(79,209,174,.45);
-    background:rgba(79,209,174,.06);
-    transform:translateX(4px);
-    box-shadow:0 8px 22px rgba(79,209,174,.08);
-  }
-  .modal-link-icon{
-    color:var(--dev-mint);
-    opacity:.85;
-    flex-shrink:0;
-    display:flex;
-  }
-  .modal-link-text{
-    display:flex;
-    flex-direction:column;
-    flex:1;
-    text-align:left;
-  }
-  .modal-link-text strong{
-    color:#fff;
-    font-size:14px;
-    font-weight:600;
-    letter-spacing:.3px;
-  }
-  .modal-link-text em{
-    font-style:normal;
-    color:rgba(255,255,255,.4);
-    font-size:11px;
-    margin-top:2px;
-  }
-  .modal-link-arrow{
-    color:rgba(79,209,174,.5);
-    font-size:14px;
-    transition: transform .3s;
-  }
-  .modal-link:hover .modal-link-arrow{ transform:translateX(4px); }
-
   #muteBtn {
     position: fixed;
     bottom: 20px;
@@ -558,7 +428,7 @@
   #muteBtn:hover { background: rgba(30,30,32,.8); border-color: rgba(255,255,255,.25); color: #fff; }
 
   /* focus visibility for keyboard users */
-  .panel:focus-visible, .modal-link:focus-visible, .modal-close:focus-visible, #muteBtn:focus-visible{
+  .panel:focus-visible, #muteBtn:focus-visible{
     outline:2px solid rgba(255,255,255,.7);
     outline-offset:2px;
   }
@@ -584,7 +454,7 @@
   <div class="split-wrap">
 
     <!-- EDITOR PROFILE -->
-    <a href="https://laxt-line-studio-ub14.vercel.app/#work" class="panel editor" id="editorLink" style="--spot-color: rgba(217,142,63,.28);" aria-label="Editor — view LAXTLINE studio work">
+    <a href="https://laxtline.github.io/laxt-line-studio/" class="panel editor" id="editorLink" style="--spot-color: rgba(217,142,63,.28);" aria-label="Editor — view LAXTLINE studio work">
       <div class="spotlight"></div>
       <div class="beam"></div>
       <div class="sprocket"></div>
@@ -601,99 +471,24 @@
     </a>
 
     <!-- DEVELOPER PROFILE -->
-    <div class="panel developer" id="devPanel" style="--spot-color: rgba(79,209,174,.28);" role="button" tabindex="0" aria-haspopup="dialog" aria-label="Developer — open source & deployment links">
+    <a href="https://github.com/laxtline" class="panel developer" id="devPanel" style="--spot-color: rgba(79,209,174,.28);" aria-label="Developer — view LAXTLINE code on GitHub">
       <div class="spotlight"></div>
       <div class="term-bar"><span></span><span></span><span></span><span class="term-path">~/portfolio/dev — zsh</span></div>
       <div class="scanline"></div>
       <div class="content">
         <div class="eyebrow">&lt;/&gt; Code / Systems / Web</div>
         <div class="role-title">Developer<span class="cursor"></span></div>
-        <p class="role-sub">Full-stack web development — design to deployment.</p>
-        <span class="enter-btn" id="devTrigger">View Work →</span>
+        <p class="role-sub">Software development — design to creativity.</p>
+        <span class="enter-btn">View Work →</span>
       </div>
       <div class="code-lines">$ git status<br>✓ build passed</div>
-    </div>
+    </a>
 
   </div>
 
   <div class="divider-label">Editor · Developer</div>
 
-  <!-- DEV LINKS MODAL -->
-  <div class="modal-overlay" id="devModal" role="dialog" aria-modal="true" aria-labelledby="devModalTitle">
-    <div class="modal-box">
-      <button class="modal-close" id="modalClose" aria-label="Close dialog">✕</button>
-      <div class="modal-eyebrow">$ choose --source</div>
-      <h2 class="modal-title" id="devModalTitle">Where's the code<span class="cursor" aria-hidden="true"></span></h2>
-      <div class="modal-links">
-        <a href="https://github.com/laxtline?tab=repositories" target="_blank" rel="noopener noreferrer" class="modal-link" data-key="github">
-          <span class="modal-link-icon">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M12 0C5.37 0 0 5.4 0 12.07c0 5.34 3.44 9.86 8.21 11.46.6.11.82-.26.82-.58 0-.29-.01-1.07-.02-2.1-3.34.74-4.04-1.63-4.04-1.63-.55-1.4-1.34-1.78-1.34-1.78-1.1-.76.08-.74.08-.74 1.21.09 1.85 1.26 1.85 1.26 1.08 1.87 2.83 1.33 3.52 1.02.11-.79.42-1.33.76-1.64-2.67-.31-5.47-1.36-5.47-6.04 0-1.33.46-2.42 1.23-3.27-.12-.31-.53-1.56.12-3.24 0 0 1-.33 3.3 1.25a11.3 11.3 0 0 1 6 0c2.28-1.58 3.29-1.25 3.29-1.25.66 1.68.25 2.93.12 3.24.77.85 1.23 1.94 1.23 3.27 0 4.69-2.81 5.72-5.49 6.03.43.38.81 1.12.81 2.27 0 1.64-.01 2.96-.01 3.36 0 .32.21.7.83.58A12.06 12.06 0 0 0 24 12.07C24 5.4 18.63 0 12 0Z"/></svg>
-          </span>
-          <span class="modal-link-text">
-            <strong>GitHub</strong>
-            <em>source code &amp; repos</em>
-          </span>
-          <span class="modal-link-arrow">→</span>
-        </a>
-        <a href="https://vercel.com/laxtline-studio-projects/~/deployments" target="_blank" rel="noopener noreferrer" class="modal-link" data-key="vercel">
-          <span class="modal-link-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M12 2 L22 20 L2 20 Z"/></svg>
-          </span>
-          <span class="modal-link-text">
-            <strong>Vercel</strong>
-            <em>live deployed build</em>
-          </span>
-          <span class="modal-link-arrow">→</span>
-        </a>
-        <a href="https://app.netlify.com/teams/laxtline-studio/projects" target="_blank" rel="noopener noreferrer" class="modal-link" data-key="netlify">
-          <span class="modal-link-icon">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M16.93 5.85 18.5 4l1.57 1.85L18.5 7.5zM3.5 18.5h17v1.5h-17zM7 3l3 4-3 4-1.5-1.5L7.5 7 5.5 4.5zM12 11l4 4-1.5 1.5-2.5-2.5-2.5 2.5L8 15z"/></svg>
-          </span>
-          <span class="modal-link-text">
-            <strong>Netlify</strong>
-            <em>live deployed build</em>
-          </span>
-          <span class="modal-link-arrow">→</span>
-        </a>
-      </div>
-    </div>
-  </div>
-
   <script>
-    // 🔗 Editor link — LAXTLINE studio site (kept in sync with the static href)
-    document.getElementById('editorLink').href = "https://laxt-line-studio-ub14.vercel.app/#work";
-
-    const devModal = document.getElementById('devModal');
-    const devPanel = document.getElementById('devPanel');
-    const modalClose = document.getElementById('modalClose');
-
-    function openModal(e){
-      e.preventDefault();
-      e.stopPropagation();
-      devModal.classList.add('active');
-      modalClose.focus();
-    }
-    function closeModal(){
-      devModal.classList.remove('active');
-      devPanel.focus();
-    }
-
-    devPanel.addEventListener('click', openModal);
-    devPanel.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' || e.key === ' ') openModal(e);
-    });
-    modalClose.addEventListener('click', (e) => { e.stopPropagation(); closeModal(); });
-    devModal.addEventListener('click', (e) => {
-      if (e.target === devModal) closeModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && devModal.classList.contains('active')) closeModal();
-    });
-    // Don't re-open the modal when a link inside it is clicked
-    devModal.querySelectorAll('.modal-link').forEach(el =>
-      el.addEventListener('click', (e) => e.stopPropagation())
-    );
-
     // 💡 cursor-tracked spotlight (skipped for touch / reduced-motion users)
     const finePointer = window.matchMedia('(pointer: fine)').matches;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
